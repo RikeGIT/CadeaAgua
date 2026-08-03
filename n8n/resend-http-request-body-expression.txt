@@ -1,0 +1,7 @@
+{{ JSON.stringify({
+  from: 'Cade a água? <contato@moisesramos.com.br>',
+  to: [$json.body.email],
+  subject: 'Atenção, o status da sua rua mudou',
+  text: $json.body.mensagem,
+  html: $json.body.html_email
+}) }}

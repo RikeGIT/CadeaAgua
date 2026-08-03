@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Cadê a Água?</title>
+    <link rel="icon" href="assets/peixe.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style/admin.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="hero.html" class="logo-link">
+        <img src="assets/logo-cade-a-agua(sem%20fundo).png" alt="Logo Cadê a Água?" class="logo-img">
+    </a>
+
+    <nav>
+        <a href="hero.html#noticias">Notícias</a>
+        <a href="hero.html#vantagens">Vantagens</a>
+        <a href="hero.html#avisos">Avisos</a>
+        <a href="hero.html#footer">Sobre nós</a>
+        <a href="#localizacoes">Bairros e ruas</a>
+        <a href="notificacao.html">Dashboard</a>
+        <a href="admin.html" class="active">Admin</a>
+    </nav>
+
+    <div class="nav-right">
+        <a href="hero.html" class="nav-pill" title="Voltar para a tela principal"><i class="fa-solid fa-house"></i></a>
+        <a href="perfil.html" class="avatar-img" aria-label="Perfil"><i class="fa-solid fa-user"></i></a>
+    </div>
+</header>
+
+<main class="admin-shell">
+    <section class="admin-hero">
+        <div>
+            <p class="eyebrow">Painel administrativo</p>
+            <h1>O que você deseja gerenciar?</h1>
+        </div>
+
+        <div class="admin-actions" role="tablist" aria-label="Áreas administrativas">
+            <button class="admin-section-button is-active" type="button" role="tab" aria-selected="true" aria-controls="admin-noticias" data-admin-section-target="noticias" onclick="exibirSecaoAdmin('noticias')">
+                <i class="fa-solid fa-newspaper"></i>
+                Notícias
+            </button>
+            <button class="admin-section-button" type="button" role="tab" aria-selected="false" aria-controls="admin-bairros" data-admin-section-target="bairros" onclick="exibirSecaoAdmin('bairros')">
+                <i class="fa-solid fa-map-location-dot"></i>
+                Bairros
+            </button>
+        </div>
+    </section>
+
+    <section id="admin-noticias" class="admin-section" data-admin-section="noticias" role="tabpanel">
+        <section class="admin-grid">
+            <article class="panel" id="nova-noticia">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Publicação</p>
+                        <h2>Criar notícia</h2>
+                    </div>
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+
+                <form id="newsForm" class="admin-form">
+                    <label for="titulo">Título</label>
+                    <input id="titulo" name="titulo" type="text" maxlength="300" placeholder="Ex: Manutenção altera abastecimento no Centro" required>
+
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao" maxlength="500" rows="3" placeholder="Resumo curto para aparecer no card da página inicial." required></textarea>
+
+                    <label for="conteudo">Conteúdo completo</label>
+                    <textarea id="conteudo" name="conteudo" maxlength="10000" rows="9" placeholder="Escreva o conteúdo completo da notícia. Separe parágrafos com Enter." required></textarea>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="imagem_url">Imagem</label>
+                            <input id="imagem_url" name="imagem_url" type="text" maxlength="200" placeholder="/assets/noticia-01.png">
+                        </div>
+                        <div>
+                            <label for="data_publicacao">Data</label>
+                            <input id="data_publicacao" name="data_publicacao" type="date">
+                        </div>
+                    </div>
+
+                    <p id="formFeedback" class="feedback" aria-live="polite"></p>
+
+                    <button class="primary-action submit-button" type="submit">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Publicar notícia
+                    </button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Conteúdo</p>
+                        <h2>Notícias recentes</h2>
+                    </div>
+                    <button class="icon-button small" type="button" title="Atualizar notícias" onclick="carregarNoticias()">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+
+                <div id="newsList" class="news-list">
+                    <p class="empty-state">Carregando notícias...</p>
+                </div>
+
+                <nav id="newsPagination" class="news-pagination" aria-label="Paginação de notícias" hidden></nav>
+            </article>
+        </section>
+    </section>
+
+    <section id="admin-bairros" class="admin-section" data-admin-section="bairros" role="tabpanel" hidden>
+        <section class="panel location-panel" id="localizacoes">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Localização</p>
+                    <h2>Bairros, ruas e CEPs</h2>
+                </div>
+                <button class="icon-button small" type="button" title="Atualizar localizações" onclick="carregarLocalizacoes()">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+            <div class="location-grid">
+                <article class="location-column">
+                    <form id="bairroForm" class="admin-form compact-form">
+                        <div class="form-row">
+                            <div>
+                                <label for="bairroNome">Bairro</label>
+                                <input id="bairroNome" name="bairroNome" type="text" maxlength="120" placeholder="Ex: Centro" required>
+                            </div>
+                            <div>
+                                <label for="bairroFaixaCep">Faixa de CEP</label>
+                                <input id="bairroFaixaCep" name="bairroFaixaCep" type="text" maxlength="40" placeholder="58700-000 a 58700-999">
+                            </div>
+                        </div>
+
+                        <div class="inline-actions">
+                            <button class="primary-action submit-button" type="submit">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Salvar bairro
+                            </button>
+                            <button class="secondary-action" type="button" onclick="cancelarEdicaoBairro()">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div id="bairroList" class="location-list">
+                        <p class="empty-state">Carregando bairros...</p>
+                    </div>
+
+                    <form id="statusBairroForm" class="admin-form compact-form status-form">
+                        <div class="form-row">
+                            <div>
+                                <label for="statusAbastecimento">Status do bairro selecionado</label>
+                                <select id="statusAbastecimento" name="statusAbastecimento" required>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Falta de água">Falta de água</option>
+                                    <option value="Manutenção">Manutenção</option>
+                                    <option value="Intermitente">Intermitente</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dataFimStatus">Válido até</label>
+                                <input id="dataFimStatus" name="dataFimStatus" type="date">
+                            </div>
+                        </div>
+
+                        <label for="descricaoStatus">Detalhe do aviso</label>
+                        <textarea id="descricaoStatus" name="descricaoStatus" maxlength="1000" rows="3" placeholder="Ex: manutenção emergencial na rede principal."></textarea>
+
+                        <button class="primary-action submit-button" type="submit">
+                            <i class="fa-solid fa-bell"></i>
+                            Atualizar status
+                        </button>
+                    </form>
+                </article>
+
+                <article class="location-column">
+                    <div id="ruaList" class="location-list street-list">
+                        <p class="empty-state">Selecione um bairro para ver as ruas.</p>
+                    </div>
+
+                    <form id="ruaForm" class="admin-form compact-form">
+                        <label for="bairroDaRua">Bairro da rua</label>
+                        <select id="bairroDaRua" name="bairroDaRua" required onchange="selecionarBairro(this.value)">
+                            <option value="">Selecione um bairro</option>
+                        </select>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="ruaNome">Rua</label>
+                                <input id="ruaNome" name="ruaNome" type="text" maxlength="160" placeholder="Ex: Rua do Prado" required>
+                            </div>
+                            <div>
+                                <label for="ruaCep">CEP</label>
+                                <input id="ruaCep" name="ruaCep" type="text" maxlength="9" placeholder="58700-000">
+                            </div>
+                        </div>
+
+                        <div class="inline-actions">
+                            <button class="primary-action submit-button" type="submit">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Salvar rua
+                            </button>
+                            <button class="secondary-action" type="button" onclick="cancelarEdicaoRua()">Cancelar</button>
+                        </div>
+                    </form>
+                </article>
+            </div>
+
+            <p id="locationFeedback" class="feedback" aria-live="polite"></p>
+        </section>
+    </section>
+
+</main>
+
+<div class="tab-bar">
+    <a href="hero.html" aria-label="Início"><i class="fa-solid fa-house"></i></a>
+    <a href="notificacao.html" aria-label="Dashboard"><i class="fa-solid fa-chart-simple"></i></a>
+    <a href="admin.html" aria-label="Admin"><i class="fa-solid fa-screwdriver-wrench"></i></a>
+    <a href="perfil.html" aria-label="Perfil"><i class="fa-solid fa-user"></i></a>
+</div>
+
+<script>
+    if (localStorage.getItem("usuarioPerfil") !== "ADMIN") {
+        localStorage.setItem("loginMensagem", "Acesso restrito. Entre com uma conta administradora.");
+        window.location.replace("login.html");
+        throw new Error("Acesso restrito ao painel admin.");
+    }
+
+    const newsList = document.getElementById("newsList");
+    const newsPagination = document.getElementById("newsPagination");
+    const feedback = document.getElementById("formFeedback");
+    const form = document.getElementById("newsForm");
+    const bairroForm = document.getElementById("bairroForm");
+    const statusBairroForm = document.getElementById("statusBairroForm");
+    const ruaForm = document.getElementById("ruaForm");
+    const bairroList = document.getElementById("bairroList");
+    const ruaList = document.getElementById("ruaList");
+    const bairroDaRua = document.getElementById("bairroDaRua");
+    const locationFeedback = document.getElementById("locationFeedback");
+    const API_BASE = getApiBase();
+    const NOTICIAS_POR_PAGINA = 5;
+    let bairrosCache = [];
+    let noticiasCache = [];
+    let paginaNoticiasAtual = 1;
+    let bairroSelecionadoId = null;
+    let bairroEditandoId = null;
+    let ruaEditandoId = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("data_publicacao").valueAsDate = new Date();
+        exibirSecaoAdmin(window.location.hash === "#localizacoes" ? "bairros" : "noticias");
+        carregarTudo();
+    });
+
+    window.addEventListener("hashchange", () => {
+        if (window.location.hash === "#localizacoes") {
+            exibirSecaoAdmin("bairros");
+        }
+    });
+
+    function exibirSecaoAdmin(secao) {
+        const secaoAtiva = secao === "bairros" ? "bairros" : "noticias";
+
+        document.querySelectorAll("[data-admin-section]").forEach((painel) => {
+            painel.hidden = painel.dataset.adminSection !== secaoAtiva;
+        });
+
+        document.querySelectorAll("[data-admin-section-target]").forEach((botao) => {
+            const ativo = botao.dataset.adminSectionTarget === secaoAtiva;
+            botao.classList.toggle("is-active", ativo);
+            botao.setAttribute("aria-selected", ativo);
+        });
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const dados = {
+            titulo: form.titulo.value.trim(),
+            descricao: form.descricao.value.trim(),
+            conteudo: form.conteudo.value.trim(),
+            imagem_url: form.imagem_url.value.trim(),
+            data_publicacao: form.data_publicacao.value || null
+        };
+
+        feedback.textContent = "Publicando...";
+        feedback.className = "feedback";
+
+        try {
+            const response = await fetch(`${API_BASE}/api/noticias`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados)
+            });
+
+            const resposta = response.headers.get("content-type")?.includes("application/json")
+                ? await response.json()
+                : await response.text();
+
+            if (!response.ok) {
+                throw new Error(typeof resposta === "string" ? resposta : "Não foi possível criar a notícia.");
+            }
+
+            form.reset();
+            document.getElementById("data_publicacao").valueAsDate = new Date();
+            feedback.textContent = "Notícia publicada com sucesso.";
+            feedback.className = "feedback success";
+            paginaNoticiasAtual = 1;
+            await carregarNoticias();
+        } catch (error) {
+            feedback.textContent = error.message || "Erro ao conectar com a API.";
+            feedback.className = "feedback error";
+        }
+    });
+
+    bairroForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const dados = {
+            nome: bairroForm.bairroNome.value.trim(),
+            cidade: "Patos",
+            faixaCep: bairroForm.bairroFaixaCep.value.trim()
+        };
+
+        if (!dados.nome) {
+            mostrarFeedbackLocalizacao("Informe o nome do bairro.", "error");
+            return;
+        }
+
+        const url = bairroEditandoId
+            ? `${API_BASE}/api/localizacoes/bairros/${bairroEditandoId}`
+            : `${API_BASE}/api/localizacoes/bairros`;
+        const metodo = bairroEditandoId ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: metodo,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados)
+            });
+            const resposta = await lerResposta(response);
+
+            if (!response.ok) {
+                throw new Error(typeof resposta === "string" ? resposta : "Não foi possível salvar o bairro.");
+            }
+
+            bairroSelecionadoId = resposta.id;
+            cancelarEdicaoBairro(false);
+            mostrarFeedbackLocalizacao("Bairro salvo com sucesso.", "success");
+            await carregarLocalizacoes();
+        } catch (error) {
+            mostrarFeedbackLocalizacao(error.message || "Erro ao salvar bairro.", "error");
+        }
+    });
+
+    statusBairroForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!bairroSelecionadoId) {
+            mostrarFeedbackLocalizacao("Selecione um bairro para alterar o status.", "error");
+            return;
+        }
+
+        const hoje = dataLocalHoje();
+        const dados = {
+            statusAbastecimento: statusBairroForm.statusAbastecimento.value,
+            descricao: statusBairroForm.descricaoStatus.value.trim(),
+            dataInicio: hoje,
+            dataFim: statusBairroForm.dataFimStatus.value || hoje
+        };
+
+        try {
+            const response = await fetch(`${API_BASE}/api/localizacoes/bairros/${bairroSelecionadoId}/status`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados)
+            });
+            const resposta = await lerResposta(response);
+
+            if (!response.ok) {
+                throw new Error(typeof resposta === "string" ? resposta : "Não foi possível atualizar o status.");
+            }
+
+            const notificacao = statusEhNormal(resposta.statusAbastecimento)
+                ? "Status atualizado e cronograma normal registrado."
+                : "Status atualizado, cronograma registrado e notificações lançadas.";
+            mostrarFeedbackLocalizacao(notificacao, "success");
+            await carregarLocalizacoes();
+        } catch (error) {
+            mostrarFeedbackLocalizacao(error.message || "Erro ao atualizar status do bairro.", "error");
+        }
+    });
+
+    ruaForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const bairroId = bairroDaRua.value;
+        const dados = {
+            nome: ruaForm.ruaNome.value.trim(),
+            cep: ruaForm.ruaCep.value.trim()
+        };
+
+        if (!bairroId) {
+            mostrarFeedbackLocalizacao("Selecione o bairro da rua.", "error");
+            return;
+        }
+
+        if (!dados.nome) {
+            mostrarFeedbackLocalizacao("Informe o nome da rua.", "error");
+            return;
+        }
+
+        const url = ruaEditandoId
+            ? `${API_BASE}/api/localizacoes/logradouros/${ruaEditandoId}`
+            : `${API_BASE}/api/localizacoes/bairros/${bairroId}/logradouros`;
+        const metodo = ruaEditandoId ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: metodo,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados)
+            });
+            const resposta = await lerResposta(response);
+
+            if (!response.ok) {
+                throw new Error(typeof resposta === "string" ? resposta : "Não foi possível salvar a rua.");
+            }
+
+            cancelarEdicaoRua(false);
+            mostrarFeedbackLocalizacao("Rua salva com sucesso.", "success");
+            await carregarLocalizacoes();
+        } catch (error) {
+            mostrarFeedbackLocalizacao(error.message || "Erro ao salvar rua.", "error");
+        }
+    });
+
+    async function carregarTudo() {
+        await Promise.all([carregarNoticias(), carregarLocalizacoes()]);
+    }
+
+    async function carregarLocalizacoes() {
+        bairroList.innerHTML = "<p class='empty-state'>Carregando bairros...</p>";
+
+        try {
+            const response = await fetch(`${API_BASE}/api/localizacoes/bairros`);
+            if (!response.ok) {
+                throw new Error("Falha ao buscar bairros.");
+            }
+
+            bairrosCache = await response.json();
+            renderizarBairros();
+            preencherSelectBairros();
+
+            if (bairroSelecionadoId && bairrosCache.some((bairro) => String(bairro.id) === String(bairroSelecionadoId))) {
+                bairroDaRua.value = bairroSelecionadoId;
+                preencherFormularioStatusSelecionado();
+                await carregarRuas(bairroSelecionadoId);
+            } else {
+                bairroSelecionadoId = bairrosCache[0]?.id || null;
+                bairroDaRua.value = bairroSelecionadoId || "";
+                if (bairroSelecionadoId) {
+                    preencherFormularioStatusSelecionado();
+                    await carregarRuas(bairroSelecionadoId);
+                } else {
+                    preencherFormularioStatusSelecionado();
+                    ruaList.innerHTML = "<p class='empty-state'>Nenhum bairro cadastrado.</p>";
+                }
+            }
+        } catch (error) {
+            bairroList.innerHTML = `<p class='empty-state error-text'>${escapeHtml(error.message)}</p>`;
+        }
+    }
+
+    function renderizarBairros() {
+        if (!bairrosCache.length) {
+            bairroList.innerHTML = "<p class='empty-state'>Nenhum bairro cadastrado.</p>";
+            return;
+        }
+
+        bairroList.innerHTML = "";
+        bairrosCache.forEach((bairro) => {
+            const item = document.createElement("article");
+            item.className = `location-item ${String(bairro.id) === String(bairroSelecionadoId) ? "is-selected" : ""}`;
+            item.innerHTML = `
+                <button class="location-main" type="button" onclick="selecionarBairro(${bairro.id})">
+                    <strong>${escapeHtml(bairro.nome)}</strong>
+                    <span>${escapeHtml(bairro.faixaCep || "Sem faixa de CEP")} - ${bairro.totalLogradouros || 0} ruas</span>
+                    <span class="location-status ${statusEhNormal(bairro.statusAbastecimento) ? "normal" : "alert"}">
+                        ${escapeHtml(bairro.statusAbastecimento || "Normal")}
+                    </span>
+                </button>
+                <div class="item-actions">
+                <button class="icon-button small warning" type="button" title="Marcar falta de água" onclick="marcarFaltaAgua(${bairro.id})">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </button>
+                    <button class="icon-button small" type="button" title="Editar bairro" onclick="editarBairro(${bairro.id})">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button class="icon-button small danger" type="button" title="Excluir bairro" onclick="excluirBairro(${bairro.id})">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            bairroList.appendChild(item);
+        });
+    }
+
+    function preencherSelectBairros() {
+        bairroDaRua.innerHTML = "<option value=''>Selecione um bairro</option>";
+        bairrosCache.forEach((bairro) => {
+            bairroDaRua.add(new Option(bairro.nome, bairro.id));
+        });
+    }
+
+    async function selecionarBairro(id) {
+        bairroSelecionadoId = id || null;
+        bairroDaRua.value = bairroSelecionadoId || "";
+        renderizarBairros();
+        preencherFormularioStatusSelecionado();
+        cancelarEdicaoRua(false);
+
+        if (!bairroSelecionadoId) {
+            ruaList.innerHTML = "<p class='empty-state'>Selecione um bairro para ver as ruas.</p>";
+            return;
+        }
+
+        await carregarRuas(bairroSelecionadoId);
+    }
+
+    async function carregarRuas(bairroId) {
+        ruaList.innerHTML = "<p class='empty-state'>Carregando ruas...</p>";
+
+        try {
+            const response = await fetch(`${API_BASE}/api/localizacoes/bairros/${bairroId}/logradouros`);
+            if (!response.ok) {
+                throw new Error("Falha ao buscar ruas.");
+            }
+
+            const ruas = await response.json();
+            if (!ruas.length) {
+                ruaList.innerHTML = "<p class='empty-state'>Nenhuma rua cadastrada neste bairro.</p>";
+                return;
+            }
+
+            ruaList.innerHTML = "";
+            ruas.forEach((rua) => {
+                const item = document.createElement("article");
+                item.className = "location-item";
+                item.innerHTML = `
+                    <div class="location-main static">
+                        <strong>${escapeHtml(rua.nome)}</strong>
+                        <span>${escapeHtml(rua.cep || "Sem CEP")}</span>
+                    </div>
+                    <div class="item-actions">
+                        <button class="icon-button small" type="button" title="Editar rua" onclick="editarRua(${rua.id}, '${escapeJs(rua.nome)}', '${escapeJs(rua.cep || "")}')">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="icon-button small danger" type="button" title="Excluir rua" onclick="excluirRua(${rua.id})">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                ruaList.appendChild(item);
+            });
+        } catch (error) {
+            ruaList.innerHTML = `<p class='empty-state error-text'>${escapeHtml(error.message)}</p>`;
+        }
+    }
+
+    function editarBairro(id) {
+        const bairro = bairrosCache.find((item) => String(item.id) === String(id));
+        if (!bairro) {
+            return;
+        }
+
+        bairroEditandoId = id;
+        bairroForm.bairroNome.value = bairro.nome;
+        bairroForm.bairroFaixaCep.value = bairro.faixaCep || "";
+        bairroForm.bairroNome.focus();
+        mostrarFeedbackLocalizacao("Editando bairro selecionado.", "success");
+    }
+
+    async function marcarFaltaAgua(id) {
+        await selecionarBairro(id);
+        statusBairroForm.statusAbastecimento.value = "Falta de água";
+        statusBairroForm.descricaoStatus.focus();
+        mostrarFeedbackLocalizacao("Informe o detalhe do aviso e confirme a atualização.", "success");
+    }
+
+    function cancelarEdicaoBairro(limparMensagem = true) {
+        bairroEditandoId = null;
+        bairroForm.reset();
+        if (limparMensagem) {
+            mostrarFeedbackLocalizacao("");
+        }
+    }
+
+    async function excluirBairro(id) {
+        const bairro = bairrosCache.find((item) => String(item.id) === String(id));
+        if (!bairro || !confirm(`Excluir o bairro ${bairro.nome}? Todas as ruas cadastradas nele também serão apagadas.`)) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/api/localizacoes/bairros/${id}`, { method: "DELETE" });
+            if (!response.ok && response.status !== 204) {
+                throw new Error("Não foi possível excluir o bairro.");
+            }
+
+            if (String(bairroSelecionadoId) === String(id)) {
+                bairroSelecionadoId = null;
+            }
+            mostrarFeedbackLocalizacao("Bairro e ruas removidos com sucesso.", "success");
+            await carregarLocalizacoes();
+        } catch (error) {
+            mostrarFeedbackLocalizacao(error.message || "Erro ao excluir bairro.", "error");
+        }
+    }
+
+    function editarRua(id, nome, cep) {
+        ruaEditandoId = id;
+        ruaForm.ruaNome.value = nome;
+        ruaForm.ruaCep.value = cep || "";
+        ruaForm.ruaNome.focus();
+        mostrarFeedbackLocalizacao("Editando rua selecionada.", "success");
+    }
+
+    function cancelarEdicaoRua(limparMensagem = true) {
+        ruaEditandoId = null;
+        ruaForm.reset();
+        bairroDaRua.value = bairroSelecionadoId || "";
+        if (limparMensagem) {
+            mostrarFeedbackLocalizacao("");
+        }
+    }
+
+    async function excluirRua(id) {
+        if (!confirm("Excluir esta rua?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/api/localizacoes/logradouros/${id}`, { method: "DELETE" });
+            if (!response.ok && response.status !== 204) {
+                throw new Error("Não foi possível excluir a rua.");
+            }
+
+            mostrarFeedbackLocalizacao("Rua removida com sucesso.", "success");
+            await carregarLocalizacoes();
+        } catch (error) {
+            mostrarFeedbackLocalizacao(error.message || "Erro ao excluir rua.", "error");
+        }
+    }
+
+    async function carregarNoticias() {
+        newsList.innerHTML = "<p class='empty-state'>Carregando notícias...</p>";
+        newsPagination.hidden = true;
+
+        try {
+            const response = await fetch(`${API_BASE}/api/noticias`);
+            if (!response.ok) {
+                throw new Error("Falha ao buscar notícias.");
+            }
+
+            noticiasCache = (await response.json()).slice().reverse();
+            renderizarNoticias();
+        } catch (error) {
+            noticiasCache = [];
+            paginaNoticiasAtual = 1;
+            newsPagination.hidden = true;
+            newsList.innerHTML = `<p class='empty-state error-text'>${escapeHtml(error.message)}</p>`;
+        }
+    }
+
+    function renderizarNoticias() {
+        const totalPaginas = Math.ceil(noticiasCache.length / NOTICIAS_POR_PAGINA);
+
+        if (!noticiasCache.length) {
+            paginaNoticiasAtual = 1;
+            newsPagination.hidden = true;
+            newsPagination.innerHTML = "";
+            newsList.innerHTML = "<p class='empty-state'>Nenhuma notícia cadastrada ainda.</p>";
+            return;
+        }
+
+        paginaNoticiasAtual = Math.min(Math.max(paginaNoticiasAtual, 1), totalPaginas);
+        const inicio = (paginaNoticiasAtual - 1) * NOTICIAS_POR_PAGINA;
+        const noticiasDaPagina = noticiasCache.slice(inicio, inicio + NOTICIAS_POR_PAGINA);
+
+        newsList.innerHTML = "";
+        noticiasDaPagina.forEach((noticia) => {
+            const id = noticia.id_notica || noticia.idNotica || noticia.id;
+            const item = document.createElement("article");
+            item.className = "news-item";
+            item.innerHTML = `
+                <img src="${noticia.imagem_url || noticia.imagemUrl || "/assets/hero-image.png"}" alt="">
+                <div>
+                    <div class="item-title-row">
+                        <h3>${escapeHtml(noticia.titulo || "Sem título")}</h3>
+                        <span>${formatarData(noticia.data_publicacao)}</span>
+                    </div>
+                    <p>${escapeHtml(noticia.descricao || "")}</p>
+                </div>
+                <button class="icon-button danger" type="button" title="Excluir notícia" onclick="excluirNoticia(${id})">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `;
+            newsList.appendChild(item);
+        });
+
+        renderizarPaginacaoNoticias(totalPaginas);
+    }
+
+    function renderizarPaginacaoNoticias(totalPaginas) {
+        if (totalPaginas <= 1) {
+            newsPagination.hidden = true;
+            newsPagination.innerHTML = "";
+            return;
+        }
+
+        newsPagination.hidden = false;
+        newsPagination.innerHTML = `
+            <button class="pagination-button" type="button" aria-label="Página anterior" onclick="mudarPaginaNoticias(${paginaNoticiasAtual - 1})" ${paginaNoticiasAtual === 1 ? "disabled" : ""}>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <span>Página ${paginaNoticiasAtual} de ${totalPaginas}</span>
+            <button class="pagination-button" type="button" aria-label="Próxima página" onclick="mudarPaginaNoticias(${paginaNoticiasAtual + 1})" ${paginaNoticiasAtual === totalPaginas ? "disabled" : ""}>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        `;
+    }
+
+    function mudarPaginaNoticias(pagina) {
+        const totalPaginas = Math.ceil(noticiasCache.length / NOTICIAS_POR_PAGINA);
+        if (pagina < 1 || pagina > totalPaginas || pagina === paginaNoticiasAtual) {
+            return;
+        }
+
+        paginaNoticiasAtual = pagina;
+        renderizarNoticias();
+    }
+
+    async function excluirNoticia(id) {
+        if (!id || !confirm("Excluir esta notícia?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/api/noticias/${id}`, { method: "DELETE" });
+            if (!response.ok && response.status !== 204) {
+                throw new Error("Não foi possível excluir a notícia.");
+            }
+            await carregarNoticias();
+        } catch (error) {
+            feedback.textContent = error.message;
+            feedback.className = "feedback error";
+        }
+    }
+
+    function formatarData(data) {
+        if (!data) {
+            return "Sem data";
+        }
+
+        const [ano, mes, dia] = data.split("-");
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    async function lerResposta(response) {
+        return response.headers.get("content-type")?.includes("application/json")
+            ? await response.json()
+            : await response.text();
+    }
+
+    function mostrarFeedbackLocalizacao(mensagem, tipo = "") {
+        locationFeedback.textContent = mensagem;
+        locationFeedback.className = `feedback ${tipo}`.trim();
+    }
+
+    function preencherFormularioStatusSelecionado() {
+        const bairro = bairrosCache.find((item) => String(item.id) === String(bairroSelecionadoId));
+        statusBairroForm.querySelectorAll("input, textarea, select, button").forEach((campo) => {
+            campo.disabled = !bairro;
+        });
+
+        if (!bairro) {
+            statusBairroForm.reset();
+            statusBairroForm.dataFimStatus.value = dataLocalHoje();
+            return;
+        }
+
+        statusBairroForm.statusAbastecimento.value = bairro.statusAbastecimento || "Normal";
+        statusBairroForm.descricaoStatus.value = bairro.descricaoStatus || "";
+        statusBairroForm.dataFimStatus.value = bairro.dataFimStatus || dataLocalHoje();
+    }
+
+    function statusEhNormal(status) {
+        return !status || String(status).trim().toLowerCase() === "normal";
+    }
+
+    function dataLocalHoje() {
+        const data = new Date();
+        data.setMinutes(data.getMinutes() - data.getTimezoneOffset());
+        return data.toISOString().slice(0, 10);
+    }
+
+    function getApiBase() {
+        return window.location.protocol.startsWith("http")
+            ? window.location.origin
+            : "http://localhost:8080";
+    }
+
+    function escapeHtml(valor) {
+        return String(valor)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function escapeJs(valor) {
+        return String(valor)
+            .replaceAll("\\", "\\\\")
+            .replaceAll("'", "\\'")
+            .replaceAll("\n", " ");
+    }
+</script>
+
+</body>
+</html>
