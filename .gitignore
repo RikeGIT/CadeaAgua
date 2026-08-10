@@ -32,3 +32,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Cypress ###
+# estrutura gerada pelo wizard quando o Cypress e aberto de dentro de cypress/e2e
+cypress/e2e/cypress/
+cypress/e2e/cypress.config.js
+cypress/screenshots/
+cypress/videos/
+cypress.env.json
